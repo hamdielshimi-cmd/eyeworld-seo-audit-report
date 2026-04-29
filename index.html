@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical SEO & Website Health Audit - Eye World Hospital</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+        }
+        .severity-critical {
+            background-color: #FEE2E2;
+            border-left: 4px solid #DC2626;
+            color: #7F1D1D;
+        }
+        .severity-high {
+            background-color: #FED7AA;
+            border-left: 4px solid #EA580C;
+            color: #7C2D12;
+        }
+        .severity-medium {
+            background-color: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+            color: #78350F;
+        }
+        .severity-low {
+            background-color: #DBEAFE;
+            border-left: 4px solid #3B82F6;
+            color: #1E3A8A;
+        }
+        .toc {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        .toc a {
+            display: block;
+            padding: 8px 12px;
+            color: #4B5563;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .toc a:hover {
+            background-color: #F3F4F6;
+            border-left-color: #3B82F6;
+            color: #1F2937;
+        }
+        code {
+            background-color: #F3F4F6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            color: #DC2626;
+        }
+        pre {
+            background-color: #1F2937;
+            color: #F9FAFB;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.875em;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .scorecard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .score-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .score-excellent { background-color: #10B981; color: white; }
+        .score-good { background-color: #3B82F6; color: white; }
+        .score-fair { background-color: #F59E0B; color: white; }
+        .score-poor { background-color: #EF4444; color: white; }
+        .issue-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-critical { background-color: #DC2626; color: white; }
+        .badge-high { background-color: #EA580C; color: white; }
+        .badge-medium { background-color: #F59E0B; color: white; }
+        .badge-low { background-color: #3B82F6; color: white; }
+        .callout {
+            padding: 16px;
+            border-radius: 6px;
+            margin: 16px 0;
+        }
+        .callout-info {
+            background-color: #DBEAFE;
+            border-left: 4px solid #3B82F6;
+            color: #1E3A8A;
+        }
+        .callout-warning {
+            background-color: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+            color: #78350F;
+        }
+        .callout-success {
+            background-color: #D1FAE5;
+            border-left: 4px solid #10B981;
+            color: #065F46;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        th {
+            background-color: #F9FAFB;
+            font-weight: 600;
+        }
+        .verification-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .verified { background-color: #D1FAE5; color: #065F46; }
+        .likely { background-color: #FEF3C7; color: #78350F; }
+        .not-verified { background-color: #FEE2E2; color: #7F1D1D; }
+        h1, h2, h3, h4 {
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+        .print-break {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-8 rounded-lg shadow-lg mb-8">
+            <h1 class="text-4xl font-bold mb-2">
+                <i class="fas fa-hospital-alt mr-3"></i>Technical SEO & Website Health Audit
+            </h1>
+            <p class="text-xl text-blue-100 mb-4">Eye World Hospital (Dunya Al-Oyoun)</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div>
+                    <i class="fas fa-link mr-2"></i>
+                    <strong>URL:</strong> <span class="text-blue-100">https://eyeworldhospital.com/</span>
+                </div>
+                <div>
+                    <i class="fas fa-calendar mr-2"></i>
+                    <strong>Audit Date:</strong> <span class="text-blue-100">April 29, 2026</span>
+                </div>
+                <div>
+                    <i class="fas fa-industry mr-2"></i>
+                    <strong>Industry:</strong> <span class="text-blue-100">Healthcare / YMYL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-8">
+            <!-- Table of Contents -->
+            <aside class="col-span-12 lg:col-span-3">
+                <div class="toc bg-white p-4 rounded-lg shadow">
+                    <h3 class="font-bold text-lg mb-3 text-gray-800">
+                        <i class="fas fa-list mr-2"></i>Contents
+                    </h3>
+                    <nav>
+                        <a href="#executive-summary"><i class="fas fa-chart-line mr-2"></i>Executive Summary</a>
+                        <a href="#critical-issues"><i class="fas fa-exclamation-triangle mr-2"></i>Critical Issues</a>
+                        <a href="#high-priority"><i class="fas fa-arrow-up mr-2"></i>High Priority</a>
+                        <a href="#medium-priority"><i class="fas fa-minus mr-2"></i>Medium Priority</a>
+                        <a href="#low-priority"><i class="fas fa-check-circle mr-2"></i>Quick Wins</a>
+                        <a href="#technical-infrastructure"><i class="fas fa-server mr-2"></i>Technical Infrastructure</a>
+                        <a href="#performance"><i class="fas fa-tachometer-alt mr-2"></i>Performance & Core Web Vitals</a>
+                        <a href="#mobile"><i class="fas fa-mobile-alt mr-2"></i>Mobile-Friendliness</a>
+                        <a href="#accessibility"><i class="fas fa-universal-access mr-2"></i>Accessibility & UX</a>
+                        <a href="#crawlability"><i class="fas fa-spider mr-2"></i>Crawlability & Indexation</a>
+                        <a href="#on-page"><i class="fas fa-file-alt mr-2"></i>On-Page SEO</a>
+                        <a href="#structured-data"><i class="fas fa-code mr-2"></i>Structured Data</a>
+                        <a href="#local-seo"><i class="fas fa-map-marker-alt mr-2"></i>Local SEO</a>
+                        <a href="#content-eeat"><i class="fas fa-user-md mr-2"></i>Content & E-E-A-T</a>
+                        <a href="#security"><i class="fas fa-shield-alt mr-2"></i>Security & Trust</a>
+                        <a href="#schema-recommendations"><i class="fas fa-code-branch mr-2"></i>Schema Recommendations</a>
+                        <a href="#scorecard"><i class="fas fa-medal mr-2"></i>Final Scorecard</a>
+                        <a href="#next-steps"><i class="fas fa-forward mr-2"></i>Next Steps</a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="col-span-12 lg:col-span-9">
+                <!-- Executive Summary -->
+                <section id="executive-summary" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-chart-line mr-3 text-blue-600"></i>Executive Summary
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+                            <div class="score-circle score-fair mx-auto">58</div>
+                            <h3 class="text-xl font-bold text-gray-800">Overall Health Score</h3>
+                            <p class="text-sm text-gray-600 mt-2">Needs Significant Improvement</p>
+                        </div>
+                        <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg">
+                            <div class="score-circle score-fair mx-auto">55</div>
+                            <h3 class="text-xl font-bold text-gray-800">SEO Readiness Rating</h3>
+                            <p class="text-sm text-gray-600 mt-2">Moderate - Action Required</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout-warning mb-6">
+                        <h4 class="font-bold text-lg mb-2">
+                            <i class="fas fa-exclamation-circle mr-2"></i>YMYL / Healthcare Site Status
+                        </h4>
+                        <p>As a <strong>healthcare website in the YMYL (Your Money or Your Life) category</strong>, this site is held to higher standards by search engines. Medical misinformation can cause serious harm, so Google applies strict quality evaluation for sites providing health advice, medical services, or hospital information. The current implementation has significant E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) gaps that must be addressed.</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">
+                        <i class="fas fa-times-circle mr-2 text-red-600"></i>Top 3 Critical Issues
+                    </h3>
+                    <ol class="list-decimal list-inside space-y-3 mb-6">
+                        <li class="text-gray-700">
+                            <strong class="text-red-600">Missing Critical Security Headers</strong> - No HSTS, X-Frame-Options, CSP, or X-Content-Type-Options detected. This creates security vulnerabilities and trust issues for a medical site handling sensitive patient information.
+                        </li>
+                        <li class="text-gray-700">
+                            <strong class="text-red-600">Weak E-E-A-T Signals for Medical Content</strong> - No visible physician credentials, detailed profiles, qualifications, or medical expertise indicators. Medical content lacks author attribution and expert review signals.
+                        </li>
+                        <li class="text-gray-700">
+                            <strong class="text-red-600">Incomplete Structured Data Implementation</strong> - Missing Physician schema, incomplete MedicalOrganization properties, no review markup, and weak entity relationships. This limits rich results eligibility and reduces search visibility.
+                        </li>
+                    </ol>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">
+                        <i class="fas fa-check-circle mr-2 text-green-600"></i>Key Strengths
+                    </h3>
+                    <ul class="list-disc list-inside space-y-2 mb-6 text-gray-700">
+                        <li>Proper bilingual implementation with clean hreflang tags (Arabic/English)</li>
+                        <li>Valid SSL certificate with proper HTTPS enforcement</li>
+                        <li>Well-structured XML sitemap with multilingual support</li>
+                        <li>FAQPage schema implemented correctly</li>
+                        <li>Mobile-responsive viewport configuration</li>
+                        <li>Clear NAP (Name, Address, Phone) information present</li>
+                        <li>Privacy policy and terms pages exist</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">
+                        <i class="fas fa-users mr-2 text-blue-600"></i>Summary for Stakeholders
+                    </h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Eye World Hospital's website demonstrates a solid foundation with proper technical infrastructure, mobile responsiveness, and multilingual support. However, as a medical website in the highly competitive and regulated YMYL space, it falls short in several critical areas that directly impact search rankings, user trust, and conversion potential. The absence of robust security headers, weak medical expertise signals, and incomplete structured data implementation are the primary blockers preventing the site from achieving its full organic visibility potential. With focused effort on the critical and high-priority issues outlined in this audit, the site can achieve significant improvements in search performance within 60-90 days.
+                    </p>
+                </section>
+
+                <!-- Critical Issues -->
+                <section id="critical-issues" class="mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-exclamation-triangle mr-3 text-red-600"></i>Critical Issues
+                        <span class="text-lg font-normal text-gray-600">- Must Fix Immediately</span>
+                    </h2>
+
+                    <!-- Issue 1 -->
+                    <div class="issue-card severity-critical mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">
+                                <i class="fas fa-shield-alt mr-2"></i>Missing Critical Security Headers
+                            </h3>
+                            <span class="badge badge-critical">CRITICAL</span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <span class="verification-badge verified mr-2">VERIFIED</span>
+                            <span class="text-sm text-gray-600">Confirmed via HTTP header inspection</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> The website is missing essential HTTP security headers including HSTS (HTTP Strict Transport Security), X-Frame-Options, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy. These headers are critical for protecting users from security vulnerabilities.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected Scope:</strong> Sitewide - All pages
+                        </p>
+
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                            <p class="text-sm">
+                                <i class="fas fa-exclamation-triangle mr-2 text-yellow-600"></i>
+                                <strong>Why This Matters for YMYL:</strong> Healthcare websites handle sensitive patient data and medical information. Missing security headers expose users to clickjacking attacks, XSS vulnerabilities, and man-in-the-middle attacks. For a medical site, this creates significant liability and erodes trust. Google's quality evaluators specifically assess security when rating medical sites.
+                            </p>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Configure the following security headers in Apache .htaccess or server configuration:
+                        </p>
+
+<pre><code># Add these to .htaccess or Apache config
+&lt;IfModule mod_headers.c&gt;
+    # HSTS - Force HTTPS for 1 year
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Content Security Policy (adjust based on actual resources)
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self';"
+    
+    # Referrer policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Permissions policy
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+&lt;/IfModule&gt;</code></pre>
+
+                        <p class="text-gray-700 mb-3 mt-3">
+                            <strong>Implementation Priority:</strong> <span class="text-red-600 font-semibold">IMMEDIATE</span> - This should be implemented within 48 hours
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Estimated Effort:</strong> <span class="font-semibold">2-4 hours</span> (includes testing and validation)
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Validation:</strong> After implementation, verify using <a href="https://securityheaders.com/" target="_blank" class="text-blue-600 underline">SecurityHeaders.com</a> and <a href="https://observatory.mozilla.org/" target="_blank" class="text-blue-600 underline">Mozilla Observatory</a>
+                        </p>
+                    </div>
+
+                    <!-- Issue 2 -->
+                    <div class="issue-card severity-critical mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">
+                                <i class="fas fa-user-md mr-2"></i>No Physician/Doctor Profiles with Credentials
+                            </h3>
+                            <span class="badge badge-critical">CRITICAL</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="verification-badge verified mr-2">VERIFIED</span>
+                            <span class="text-sm text-gray-600">Confirmed via /specialists/ page inspection</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> The specialists/doctors pages (<code>https://eyeworldhospital.com/en/specialists/tb-ograhh-alaayon</code>) do not display detailed physician profiles including credentials, qualifications, medical degrees, board certifications, years of experience, specializations, or professional affiliations. The page title is generic ("مستشفى دنيا العيون" instead of doctor names) and content lacks medical expertise indicators.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected URLs:</strong>
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li>https://eyeworldhospital.com/en/specialists/tb-ograhh-alaayon</li>
+                            <li>https://eyeworldhospital.com/en/specialists/algldyh</li>
+                            <li>https://eyeworldhospital.com/en/specialists/alasnan</li>
+                        </ul>
+
+                        <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4">
+                            <p class="text-sm">
+                                <i class="fas fa-heartbeat mr-2 text-red-600"></i>
+                                <strong>Why This Matters for YMYL:</strong> Google's Search Quality Evaluator Guidelines explicitly state that medical content must demonstrate clear expertise. For healthcare websites, showing physician credentials is not optional—it's essential for E-E-A-T. Without visible qualifications, Google cannot verify that medical advice comes from qualified professionals, which can result in lower rankings or algorithmic penalties.
+                            </p>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong>
+                        </p>
+                        <ol class="list-decimal list-inside text-gray-700 mb-3 ml-4 space-y-2">
+                            <li>Create individual physician profile pages with:
+                                <ul class="list-disc list-inside ml-6 mt-2 space-y-1">
+                                    <li>Full name with professional title (Dr., Prof., etc.)</li>
+                                    <li>Medical degrees and institutions (MD, PhD, fellowship programs)</li>
+                                    <li>Board certifications and license numbers</li>
+                                    <li>Specializations and subspecialties</li>
+                                    <li>Years of experience</li>
+                                    <li>Professional affiliations and memberships</li>
+                                    <li>Published research or papers (if applicable)</li>
+                                    <li>Professional headshot photo</li>
+                                    <li>Languages spoken</li>
+                                    <li>Office hours and consultation booking</li>
+                                </ul>
+                            </li>
+                            <li>Implement Physician schema markup (see Schema Recommendations section)</li>
+                            <li>Add author bylines to all medical content pages</li>
+                            <li>Link physician profiles to relevant service pages</li>
+                            <li>Create an "Our Doctors" landing page with all physicians</li>
+                        </ol>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Example URL Structure:</strong>
+                        </p>
+                        <pre><code>https://eyeworldhospital.com/en/doctors/dr-[name]-ophthalmologist</code></pre>
+
+                        <p class="text-gray-700 mb-3 mt-3">
+                            <strong>Implementation Priority:</strong> <span class="text-red-600 font-semibold">IMMEDIATE</span> - Begin within 1 week
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> <span class="font-semibold">3-5 days</span> (content creation + development + schema implementation)
+                        </p>
+                    </div>
+
+                    <!-- Issue 3 -->
+                    <div class="issue-card severity-critical mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">
+                                <i class="fas fa-code mr-2"></i>Incomplete Structured Data - Missing Core Schema Types
+                            </h3>
+                            <span class="badge badge-critical">CRITICAL</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="verification-badge verified mr-2">VERIFIED</span>
+                            <span class="text-sm text-gray-600">Confirmed via source code inspection</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> While the site implements MedicalBusiness and FAQPage schema, it's missing critical schema types that would enhance rich results eligibility and provide better entity understanding for Google. Specifically missing:
+                        </p>
+
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li><strong>Physician schema</strong> - For individual doctors</li>
+                            <li><strong>Hospital schema</strong> - More specific than generic MedicalBusiness</li>
+                            <li><strong>MedicalClinic schema</strong> - For departmental structure</li>
+                            <li><strong>Review / AggregateRating schema</strong> - For patient testimonials</li>
+                            <li><strong>Service schema</strong> - For medical procedures offered</li>
+                            <li><strong>MedicalSpecialty schema</strong> - For ophthalmology subspecialties</li>
+                            <li><strong>BreadcrumbList schema</strong> - For navigation structure</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Current Implementation Issues:</strong>
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li>Empty <code>sameAs</code> fields (should contain social media profiles)</li>
+                            <li>Missing <code>addressLocality</code> and <code>postalCode</code> in PostalAddress</li>
+                            <li>Generic description instead of comprehensive hospital information</li>
+                            <li>No opening hours information</li>
+                            <li>No accepted payment methods or insurance information</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected Scope:</strong> Sitewide - impacts rich results eligibility and knowledge graph
+                        </p>
+
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 mb-4">
+                            <p class="text-sm">
+                                <i class="fas fa-info-circle mr-2 text-blue-600"></i>
+                                <strong>Impact on Search:</strong> Complete schema markup helps Google understand your services, display rich snippets (ratings, hours, services), and connect your hospital to relevant search queries. For medical sites, schema is especially important for appearing in "near me" searches, Google Maps, and specialized health search features.
+                            </p>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Implement complete schema architecture (detailed code provided in Schema Recommendations section below)
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Implementation Priority:</strong> <span class="text-red-600 font-semibold">URGENT</span> - Complete within 2 weeks
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> <span class="font-semibold">5-7 days</span> (schema development + testing + validation)
+                        </p>
+                    </div>
+
+                    <!-- Issue 4 -->
+                    <div class="issue-card severity-critical mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">
+                                <i class="fas fa-bug mr-2"></i>Multiple Pages Returning Error States
+                            </h3>
+                            <span class="badge badge-critical">CRITICAL</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="verification-badge verified mr-2">VERIFIED</span>
+                            <span class="text-sm text-gray-600">Confirmed via live page crawling</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> Several URLs that are linked in the main navigation are returning Laravel error pages or appear to be broken. These pages are listed in the sitemap but don't render properly.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected URLs:</strong>
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li><code>https://eyeworldhospital.com/en/rights</code> - Returns Laravel error page</li>
+                            <li><code>https://eyeworldhospital.com/en/partners</code> - Returns Laravel error page</li>
+                            <li>Likely other pages in sitemap that haven't been built yet</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Why This Matters:</strong> Broken pages linked from navigation and sitemap create a poor user experience, waste crawl budget, and signal quality issues to Google. For a YMYL site, any technical issues undermine trust.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong>
+                        </p>
+                        <ol class="list-decimal list-inside text-gray-700 mb-3 ml-4 space-y-1">
+                            <li>Audit all URLs in the sitemap to identify broken pages</li>
+                            <li>Either:
+                                <ul class="list-disc list-inside ml-6 mt-1">
+                                    <li>Build missing pages with actual content, or</li>
+                                    <li>Remove broken URLs from sitemap and navigation</li>
+                                    <li>Return proper 404 status codes if pages are intentionally removed</li>
+                                </ul>
+                            </li>
+                            <li>Fix Laravel routing errors causing error pages</li>
+                            <li>Implement proper error handling and custom 404 pages</li>
+                            <li>Set up monitoring to detect future broken links</li>
+                        </ol>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Implementation Priority:</strong> <span class="text-red-600 font-semibold">IMMEDIATE</span> - Fix within 3-5 days
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> <span class="font-semibold">1-2 days</span>
+                        </p>
+                    </div>
+                </section>
+
+                <!-- High Priority -->
+                <section id="high-priority" class="mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-arrow-up mr-3 text-orange-600"></i>High Priority Issues
+                        <span class="text-lg font-normal text-gray-600">- Fix Within 30 Days</span>
+                    </h2>
+
+                    <!-- Issue 1 -->
+                    <div class="issue-card severity-high mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Generic Meta Tags on Multiple Pages</h3>
+                            <span class="badge badge-high">HIGH</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> Multiple important pages are using the same generic meta title and description ("مستشفى دنيا العيون") in both Arabic and English versions, instead of unique, descriptive, keyword-optimized metadata.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected URLs:</strong>
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li>Specialists pages</li>
+                            <li>Medical tourism page</li>
+                            <li>Books page</li>
+                            <li>Customer reviews page</li>
+                            <li>Conferences page</li>
+                            <li>Eye health info pages</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Create unique meta titles and descriptions for each page following this formula:
+                        </p>
+
+<pre><code>Title Format (55-60 chars):
+[Primary Keyword] | [Hospital Name] | [Location]
+
+Example: "Ophthalmology Specialists | Eye World Hospital | Giza, Egypt"
+
+Description Format (150-160 chars):
+[Compelling value prop] + [specific service details] + [call to action]
+
+Example: "Meet our board-certified ophthalmology specialists at Eye World Hospital. Expert care in LASIK, cataract surgery, and retinal treatment. Book consultation today."</code></pre>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Estimated Effort:</strong> 2-3 days (content writing + implementation)
+                        </p>
+                    </div>
+
+                    <!-- Issue 2 -->
+                    <div class="issue-card severity-high mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">No Google Business Profile / Local Listing Optimization</h3>
+                            <span class="badge badge-high">HIGH</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> Could not verify an optimized Google Business Profile for Eye World Hospital. For a hospital, local search visibility is critical for patient acquisition.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong>
+                        </p>
+                        <ol class="list-decimal list-inside text-gray-700 mb-3 ml-4 space-y-2">
+                            <li>Claim or create Google Business Profile</li>
+                            <li>Complete all fields:
+                                <ul class="list-disc list-inside ml-6 mt-1">
+                                    <li>Accurate NAP (Name, Address, Phone)</li>
+                                    <li>Hours of operation</li>
+                                    <li>Services offered (detailed)</li>
+                                    <li>High-quality photos (exterior, interior, doctors, equipment)</li>
+                                    <li>Business description with keywords</li>
+                                    <li>Accepted insurance and payment methods</li>
+                                </ul>
+                            </li>
+                            <li>Encourage patient reviews and respond to all reviews</li>
+                            <li>Post regular updates and offers</li>
+                            <li>Add Q&A section with common questions</li>
+                            <li>Enable messaging and appointment booking</li>
+                        </ol>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Estimated Effort:</strong> 1-2 days (initial setup + ongoing maintenance)
+                        </p>
+                    </div>
+
+                    <!-- Issue 3 -->
+                    <div class="issue-card severity-high mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Missing Patient Review/Testimonial Schema</h3>
+                            <span class="badge badge-high">HIGH</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> The site has a customer reviews page but doesn't implement Review or AggregateRating schema markup, missing opportunity for star ratings in search results.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Affected URLs:</strong> https://eyeworldhospital.com/en/customers-reviews
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Implement AggregateRating schema on organization pages and individual Review schema on testimonial pages (code provided in Schema Recommendations section)
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Important:</strong> Ensure reviews comply with Google's review snippet guidelines - they must be genuine, unbiased, and not incentivized.
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 1-2 days
+                        </p>
+                    </div>
+
+                    <!-- Issue 4 -->
+                    <div class="issue-card severity-high mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-808">Mixed Language Content in English Pages</h3>
+                            <span class="badge badge-high">HIGH</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> English language pages contain Arabic text in headings and navigation elements, creating language inconsistency.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Example:</strong> Navigation item "حقوق و واجبات المريض" appears in English version
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Complete translation audit and ensure all text in /en/ URLs is in English, all text in /ar/ URLs is in Arabic.
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 2-3 days (translation + QA)
+                        </p>
+                    </div>
+
+                    <!-- Issue 5 -->
+                    <div class="issue-card severity-high mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">No About Us / Hospital Information Page</h3>
+                            <span class="badge badge-high">HIGH</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> The URL <code>/about-us/</code> returned no content when crawled, suggesting this critical trust page doesn't exist or isn't functioning.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Why This Matters:</strong> An About Us page is essential for E-E-A-T, especially for YMYL sites. It should establish hospital history, accreditations, achievements, and legitimacy.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Content:</strong>
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li>Hospital founding year and history</li>
+                            <li>Mission and values</li>
+                            <li>Medical accreditations and certifications</li>
+                            <li>Awards and recognitions</li>
+                            <li>Number of patients served</li>
+                            <li>Team size and specializations</li>
+                            <li>Technology and equipment</li>
+                            <li>Community involvement and partnerships</li>
+                        </ul>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 2-3 days
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Medium Priority -->
+                <section id="medium-priority" class="mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-minus mr-3 text-yellow-600"></i>Medium Priority Issues
+                        <span class="text-lg font-normal text-gray-600">- Fix Within 60-90 Days</span>
+                    </h2>
+
+                    <div class="issue-card severity-medium mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Performance Optimization Opportunities</h3>
+                            <span class="badge badge-medium">MEDIUM</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> While site loads reasonably, several optimization opportunities exist for Core Web Vitals improvement:
+                        </p>
+
+                        <ul class="list-disc list-inside text-gray-700 mb-3 ml-4">
+                            <li>CSS loaded from CDN (Bootstrap, Font Awesome) without preconnect</li>
+                            <li>Google Fonts loaded without font-display optimization</li>
+                            <li>Multiple render-blocking resources</li>
+                            <li>No obvious image lazy loading or next-gen formats</li>
+                            <li>No visible CDN configuration for static assets</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong>
+                        </p>
+                        <ol class="list-decimal list-inside text-gray-700 mb-3 ml-4">
+                            <li>Add preconnect for external domains:
+<pre class="mt-2"><code>&lt;link rel="preconnect" href="https://cdn.jsdelivr.net"&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</code></pre>
+                            </li>
+                            <li>Optimize Google Fonts loading with font-display:swap</li>
+                            <li>Implement image lazy loading with loading="lazy" attribute</li>
+                            <li>Convert images to WebP format where possible</li>
+                            <li>Consider implementing a CDN for static assets</li>
+                            <li>Minify CSS and JavaScript</li>
+                        </ol>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Validation:</strong> Test with PageSpeed Insights and Chrome Lighthouse after implementation
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 3-5 days
+                        </p>
+                    </div>
+
+                    <div class="issue-card severity-medium mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Empty Social Media Links in Schema</h3>
+                            <span class="badge badge-medium">MEDIUM</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> The <code>sameAs</code> property in Organization schema contains empty strings instead of social media profile URLs.
+                        </p>
+
+<pre><code>"sameAs": [
+    "",
+    "",
+    ""
+]</code></pre>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Add actual social media profile URLs or remove the empty array if no profiles exist:
+                        </p>
+
+<pre><code>"sameAs": [
+    "https://www.facebook.com/eyeworldhospital1/",
+    "https://www.linkedin.com/company/eye-world-hospital",
+    "https://twitter.com/eyeworldhospital"
+]</code></pre>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 1 hour
+                        </p>
+                    </div>
+
+                    <div class="issue-card severity-medium mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Missing BreadcrumbList Schema</h3>
+                            <span class="badge badge-medium">MEDIUM</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> No breadcrumb navigation or BreadcrumbList schema implemented, reducing internal linking clarity and missing rich results opportunity.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Implement visible breadcrumb navigation and corresponding schema markup (code in Schema Recommendations section)
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 1-2 days
+                        </p>
+                    </div>
+
+                    <div class="issue-card severity-medium mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">No Opening Hours Information</h3>
+                            <span class="badge badge-medium">MEDIUM</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> Hospital operating hours are not clearly displayed on the site or in schema markup, reducing local search effectiveness.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Add prominent hours display on homepage and contact page, plus openingHoursSpecification in schema
+                        </p>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 4 hours
+                        </p>
+                    </div>
+
+                    <div class="issue-card severity-medium mb-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">Robots.txt Over-Blocking Risk</h3>
+                            <span class="badge badge-medium">MEDIUM</span>
+                        </div>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Issue:</strong> robots.txt contains <code>Disallow: /*?*</code> which blocks ALL URLs with query parameters, potentially blocking legitimate filtered/sorted pages or tracking parameters.
+                        </p>
+
+                        <p class="text-gray-700 mb-3">
+                            <strong>Recommended Fix:</strong> Change to more specific blocking:
+                        </p>
+
+<pre><code># Instead of blocking all query strings:
+# Disallow: /*?*
+
+# Block specific parameters:
+Disallow: /*?sort=
+Disallow: /*?filter=
+Disallow: /*?page=
+# But allow language parameter:
+Allow: /*?lang=</code></pre>
+
+                        <p class="text-gray-700">
+                            <strong>Estimated Effort:</strong> 1 hour + testing
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Low Priority / Quick Wins -->
+                <section id="low-priority" class="mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-check-circle mr-3 text-blue-600"></i>Low Priority & Quick Wins
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-image mr-2 text-blue-600"></i>Optimize Logo File
+                            </h4>
+                            <p class="text-sm text-gray-700">Logo uses SVG format which is good, but ensure it's minified and properly sized. Add alt text to all logo instances.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 1 hour</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-map-pin mr-2 text-blue-600"></i>Add Geo Coordinates to Schema
+                            </h4>
+                            <p class="text-sm text-gray-700">Include latitude/longitude in PostalAddress schema for better local search precision.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 30 minutes</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-link mr-2 text-blue-600"></i>Add rel="noopener" to External Links
+                            </h4>
+                            <p class="text-sm text-gray-700">Social sharing links and external resources should have rel="noopener noreferrer" for security.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 1 hour</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-sitemap mr-2 text-blue-600"></i>Add lastmod to Sitemap
+                            </h4>
+                            <p class="text-sm text-gray-700">Sitemap lacks lastmod dates, which help Google prioritize crawling of recently updated pages.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 2 hours</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-file-alt mr-2 text-blue-600"></i>Enhance Meta Keywords
+                            </h4>
+                            <p class="text-sm text-gray-700">Current keywords are in Arabic for both language versions. Create English keywords for /en/ pages.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 2 hours</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h4 class="font-bold text-gray-800 mb-2">
+                                <i class="fas fa-compress mr-2 text-blue-600"></i>Enable GZIP Compression
+                            </h4>
+                            <p class="text-sm text-gray-700">Verify GZIP compression is enabled for HTML, CSS, JS, and XML files to reduce transfer size.</p>
+                            <p class="text-xs text-gray-500 mt-2"><strong>Effort:</strong> 1 hour</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detailed Sections -->
+                <section id="technical-infrastructure" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-server mr-3 text-blue-600"></i>Technical Infrastructure
+                    </h2>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Overview</h3>
+                    <p class="text-gray-700 mb-4">
+                        The technical foundation is generally solid with proper SSL, redirects, and file structures in place. However, security hardening and error handling need immediate attention.
+                    </p>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Component</th>
+                                <th class="text-left">Status</th>
+                                <th class="text-left">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Site Availability</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Returns HTTP 200, site is live and accessible</td>
+                            </tr>
+                            <tr>
+                                <td>SSL Certificate</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Valid SSL, properly configured HTTPS</td>
+                            </tr>
+                            <tr>
+                                <td>HTTP → HTTPS</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>301 redirect to HTTPS working correctly</td>
+                            </tr>
+                            <tr>
+                                <td>WWW Canonicalization</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>www.eyeworldhospital.com → eyeworldhospital.com (301)</td>
+                            </tr>
+                            <tr>
+                                <td>Server</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Info</span></td>
+                                <td>Apache (version not disclosed)</td>
+                            </tr>
+                            <tr>
+                                <td>HSTS Header</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Not implemented - Critical security issue</td>
+                            </tr>
+                            <tr>
+                                <td>X-Frame-Options</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Missing - Site vulnerable to clickjacking</td>
+                            </tr>
+                            <tr>
+                                <td>X-Content-Type-Options</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Missing - MIME sniffing vulnerability</td>
+                            </tr>
+                            <tr>
+                                <td>Content-Security-Policy</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Missing - No XSS protection via CSP</td>
+                            </tr>
+                            <tr>
+                                <td>Referrer-Policy</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Missing - Information leakage possible</td>
+                            </tr>
+                            <tr>
+                                <td>robots.txt</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Present and valid, includes sitemap reference</td>
+                            </tr>
+                            <tr>
+                                <td>XML Sitemap</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Valid sitemap.xml with hreflang annotations</td>
+                            </tr>
+                            <tr>
+                                <td>Canonical Tags</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Self-referencing canonicals present</td>
+                            </tr>
+                            <tr>
+                                <td>Mixed Content</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>No HTTP resources on HTTPS pages detected</td>
+                            </tr>
+                            <tr>
+                                <td>Broken Links</td>
+                                <td><span class="text-red-600 font-semibold">✗ Fail</span></td>
+                                <td>Multiple Laravel error pages in navigation</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">robots.txt Analysis</h3>
+                    <p class="text-gray-700 mb-2">Location: <code>https://eyeworldhospital.com/robots.txt</code></p>
+                    <p class="text-gray-700 mb-4">The robots.txt is well-structured and includes proper allow/disallow rules. However, the blanket query parameter blocking (<code>Disallow: /*?*</code>) may be too aggressive.</p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Sitemap Analysis</h3>
+                    <p class="text-gray-700 mb-2">Location: <code>https://eyeworldhospital.com/sitemap.xml</code></p>
+                    <p class="text-gray-700 mb-4">Sitemap includes proper hreflang annotations for bilingual content, which is excellent for international SEO. However, missing lastmod dates reduce crawl efficiency guidance.</p>
+                </section>
+
+                <section id="performance" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-tachometer-alt mr-3 text-blue-600"></i>Performance & Core Web Vitals
+                    </h2>
+
+                    <div class="callout callout-warning mb-6">
+                        <h4 class="font-bold mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Limitation Note
+                        </h4>
+                        <p class="text-sm">Direct Core Web Vitals measurements (LCP, INP, CLS) require access to Chrome User Experience Report (CrUX) data or live field testing tools. This audit identifies observable performance indicators and recommendations. <strong>Manual testing recommended with:</strong> PageSpeed Insights, Chrome Lighthouse, and WebPageTest.org</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Observable Performance Indicators</h3>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Metric</th>
+                                <th class="text-left">Assessment</th>
+                                <th class="text-left">Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Render-Blocking Resources</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Likely Issue</span></td>
+                                <td>Multiple CSS files loaded synchronously from CDN</td>
+                            </tr>
+                            <tr>
+                                <td>External Dependencies</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Moderate</span></td>
+                                <td>Bootstrap, Font Awesome, Google Fonts - all without preconnect</td>
+                            </tr>
+                            <tr>
+                                <td>JavaScript Execution</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Could Not Verify</span></td>
+                                <td>Multiple third-party scripts (SweetAlert2, Bootstrap JS)</td>
+                            </tr>
+                            <tr>
+                                <td>Image Optimization</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Likely Issue</span></td>
+                                <td>SVG logo is good, but no evidence of WebP/AVIF or lazy loading</td>
+                            </tr>
+                            <tr>
+                                <td>Font Loading</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Could Be Better</span></td>
+                                <td>Google Fonts without font-display:swap or preload</td>
+                            </tr>
+                            <tr>
+                                <td>Caching</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Partial</span></td>
+                                <td>Cache-Control headers present with 172800s (2 days)</td>
+                            </tr>
+                            <tr>
+                                <td>CDN Usage</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Partial</span></td>
+                                <td>CDN.jsdelivr.net used for libraries but not for site assets</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Detailed Recommendations</h3>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">1. Implement Resource Hints</h4>
+                    <p class="text-gray-700 mb-2">Add the following to <code>&lt;head&gt;</code>:</p>
+<pre><code>&lt;!-- Preconnect to critical third-party origins --&gt;
+&lt;link rel="preconnect" href="https://cdn.jsdelivr.net"&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link rel="preconnect" href="https://cdnjs.cloudflare.com"&gt;</code></pre>
+
+                    <h4 class="font-semibold text-gray-800 mb-2 mt-4">2. Optimize Font Loading</h4>
+                    <p class="text-gray-700 mb-2">Update Google Fonts link:</p>
+<pre><code>&lt;link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet"&gt;</code></pre>
+                    <p class="text-gray-700 mb-4">The <code>&display=swap</code> parameter prevents invisible text while fonts load.</p>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">3. Implement Image Lazy Loading</h4>
+<pre><code>&lt;img src="image.jpg" alt="Description" loading="lazy" width="800" height="600"&gt;</code></pre>
+                    <p class="text-gray-700 mb-4">Add <code>loading="lazy"</code> to all below-the-fold images and specify dimensions.</p>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">4. Convert Images to WebP</h4>
+                    <p class="text-gray-700 mb-4">Use WebP format for raster images with JPEG fallback for better compression without quality loss.</p>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">5. Minify CSS and JavaScript</h4>
+                    <p class="text-gray-700 mb-4">Ensure all custom CSS and JS files are minified in production. Consider using Laravel Mix or Vite for asset bundling.</p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800 mt-6">Expected Impact</h3>
+                    <p class="text-gray-700">
+                        Implementing these optimizations should improve:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mt-2">
+                        <li><strong>LCP (Largest Contentful Paint):</strong> 15-25% improvement from image optimization and resource hints</li>
+                        <li><strong>FCP (First Contentful Paint):</strong> 10-20% improvement from font-display and preconnect</li>
+                        <li><strong>CLS (Cumulative Layout Shift):</strong> Reduction through explicit image dimensions</li>
+                    </ul>
+                </section>
+
+                <section id="mobile" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-mobile-alt mr-3 text-blue-600"></i>Mobile-Friendliness
+                    </h2>
+
+                    <div class="callout callout-success mb-6">
+                        <h4 class="font-bold mb-2">
+                            <i class="fas fa-check-circle mr-2"></i>Overall Mobile Status: Good
+                        </h4>
+                        <p class="text-sm">The site appears to be properly configured for mobile devices with responsive design fundamentals in place.</p>
+                    </div>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Component</th>
+                                <th class="text-left">Status</th>
+                                <th class="text-left">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Viewport Meta Tag</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td>
+                            </tr>
+                            <tr>
+                                <td>Responsive Framework</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>Bootstrap 5.3.3 used for responsive grid</td>
+                            </tr>
+                            <tr>
+                                <td>Touch Target Sizing</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Likely Pass</span></td>
+                                <td>Bootstrap default button sizes meet 48x48px guideline</td>
+                            </tr>
+                            <tr>
+                                <td>Text Readability</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Likely Pass</span></td>
+                                <td>Font sizes appear adequate, Almarai font used</td>
+                            </tr>
+                            <tr>
+                                <td>Mobile Navigation</td>
+                                <td><span class="text-green-600 font-semibold">✓ Present</span></td>
+                                <td>Hamburger menu (.bars class) implemented</td>
+                            </tr>
+                            <tr>
+                                <td>Horizontal Scrolling</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Should Verify</span></td>
+                                <td>Manual testing recommended</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Recommendations</h3>
+                    <ol class="list-decimal list-inside text-gray-700 space-y-2 ml-4">
+                        <li>Test actual mobile experience with Google Mobile-Friendly Test tool</li>
+                        <li>Ensure all tap targets (buttons, links) are at least 48x48 CSS pixels</li>
+                        <li>Verify forms are easy to complete on mobile (appropriate input types, autocomplete attributes)</li>
+                        <li>Test contact forms and booking flows on actual mobile devices</li>
+                        <li>Ensure phone numbers are click-to-call enabled (<code>&lt;a href="tel:16465"&gt;</code> - already implemented ✓)</li>
+                        <li>Consider adding a sticky mobile header for easier navigation</li>
+                        <li>Optimize modal dialogs (SweetAlert2) for mobile screens</li>
+                    </ol>
+                </section>
+
+                <section id="accessibility" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-universal-access mr-3 text-blue-600"></i>Accessibility & UX Compliance
+                    </h2>
+
+                    <p class="text-gray-700 mb-4">
+                        Accessibility assessment based on WCAG 2.1 AA standards and observable HTML/CSS patterns. <strong>Full accessibility audit with assistive technology testing recommended.</strong>
+                    </p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Assessment Summary</h3>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">WCAG Criterion</th>
+                                <th class="text-left">Status</th>
+                                <th class="text-left">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Alternative Text</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Mixed</span></td>
+                                <td>Some images have alt text, logo has alt="webiste logo" (typo)</td>
+                            </tr>
+                            <tr>
+                                <td>Form Labels</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Could Not Verify</span></td>
+                                <td>Contact form visible but association needs testing</td>
+                            </tr>
+                            <tr>
+                                <td>Heading Hierarchy</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Appears Logical</span></td>
+                                <td>H1, H2 structure observed but needs full page audit</td>
+                            </tr>
+                            <tr>
+                                <td>Language Declaration</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td><code>&lt;html lang="en"&gt;</code> and <code>&lt;html lang="ar"&gt;</code> correctly set</td>
+                            </tr>
+                            <tr>
+                                <td>Text Direction</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td><code>dir="ltr"</code> for English, <code>dir="rtl"</code> for Arabic</td>
+                            </tr>
+                            <tr>
+                                <td>Color Contrast</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Should Test</span></td>
+                                <td>Visual inspection suggests adequate but needs validation</td>
+                            </tr>
+                            <tr>
+                                <td>Keyboard Navigation</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Should Test</span></td>
+                                <td>Bootstrap components generally keyboard-accessible</td>
+                            </tr>
+                            <tr>
+                                <td>Focus Indicators</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ Should Test</span></td>
+                                <td>Needs manual keyboard testing</td>
+                            </tr>
+                            <tr>
+                                <td>ARIA Usage</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Limited</span></td>
+                                <td>No explicit ARIA landmarks or labels observed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Specific Issues Found</h3>
+
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                        <p class="font-semibold mb-2">1. Logo Alt Text Typo</p>
+                        <p class="text-sm">Current: <code>alt="webiste logo"</code></p>
+                        <p class="text-sm">Should be: <code>alt="Eye World Hospital logo"</code></p>
+                    </div>
+
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                        <p class="font-semibold mb-2">2. Icon-Only Buttons</p>
+                        <p class="text-sm">Navigation and action buttons use icons (<code>&lt;i class="fas fa-bars"&gt;</code>) without visible text labels. Add <code>aria-label</code> attributes.</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Recommended Improvements</h3>
+
+                    <ol class="list-decimal list-inside text-gray-700 space-y-3 ml-4">
+                        <li>Add ARIA landmarks:
+<pre class="mt-2"><code>&lt;header role="banner"&gt;
+&lt;nav role="navigation" aria-label="Main navigation"&gt;
+&lt;main role="main"&gt;
+&lt;footer role="contentinfo"&gt;</code></pre>
+                        </li>
+                        <li>Add skip link for keyboard users:
+<pre class="mt-2"><code>&lt;a href="#main-content" class="sr-only sr-only-focusable"&gt;Skip to main content&lt;/a&gt;</code></pre>
+                        </li>
+                        <li>Ensure all form inputs have associated labels (visible or aria-label)</li>
+                        <li>Add descriptive alt text to all images (especially medical imagery)</li>
+                        <li>Ensure color contrast ratios meet WCAG AA standards (4.5:1 for normal text, 3:1 for large text)</li>
+                        <li>Test with screen readers (NVDA, JAWS, or VoiceOver)</li>
+                        <li>Validate with axe DevTools or WAVE browser extension</li>
+                    </ol>
+                </section>
+
+                <section id="crawlability" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-spider mr-3 text-blue-600"></i>Crawlability & Indexation
+                    </h2>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Overview</h3>
+                    <p class="text-gray-700 mb-6">
+                        The site's crawlability infrastructure is generally sound with a valid sitemap and robots.txt. However, broken pages and potential over-blocking in robots.txt need attention.
+                    </p>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Component</th>
+                                <th class="text-left">Status</th>
+                                <th class="text-left">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Indexability</td>
+                                <td><span class="text-green-600 font-semibold">✓ Allowed</span></td>
+                                <td>No sitewide noindex detected</td>
+                            </tr>
+                            <tr>
+                                <td>robots.txt Validity</td>
+                                <td><span class="text-green-600 font-semibold">✓ Valid</span></td>
+                                <td>Properly formatted with sitemap reference</td>
+                            </tr>
+                            <tr>
+                                <td>Sitemap Coverage</td>
+                                <td><span class="text-green-600 font-semibold">✓ Good</span></td>
+                                <td>Includes major sections with hreflang</td>
+                            </tr>
+                            <tr>
+                                <td>Canonical Implementation</td>
+                                <td><span class="text-green-600 font-semibold">✓ Present</span></td>
+                                <td>Self-referencing canonicals on pages tested</td>
+                            </tr>
+                            <tr>
+                                <td>URL Structure</td>
+                                <td><span class="text-green-600 font-semibold">✓ Clean</span></td>
+                                <td>Descriptive, readable URLs (some in Arabic)</td>
+                            </tr>
+                            <tr>
+                                <td>Pagination</td>
+                                <td><span class="text-blue-600 font-semibold">ℹ N/A</span></td>
+                                <td>No obvious paginated series detected</td>
+                            </tr>
+                            <tr>
+                                <td>Duplicate Content Risk</td>
+                                <td><span class="text-orange-600 font-semibold">⚠ Low-Medium</span></td>
+                                <td>Bilingual site properly handled with hreflang</td>
+                            </tr>
+                            <tr>
+                                <td>Crawl Errors</td>
+                                <td><span class="text-red-600 font-semibold">✗ Present</span></td>
+                                <td>Multiple Laravel error pages found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Robots.txt Analysis</h3>
+
+                    <p class="text-gray-700 mb-2"><strong>Correctly Blocked:</strong></p>
+                    <ul class="list-disc list-inside text-gray-700 mb-4 ml-4">
+                        <li>Admin areas (<code>/admin/</code>)</li>
+                        <li>User account pages (<code>/user/</code>)</li>
+                        <li>Shopping cart and checkout (<code>/cart</code>, <code>/checkout</code>)</li>
+                        <li>API endpoints (<code>/api/</code>)</li>
+                        <li>Vendor files (<code>/vendor/</code>)</li>
+                    </ul>
+
+                    <p class="text-gray-700 mb-2"><strong>Potential Issue:</strong></p>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                        <p class="text-sm">
+                            <code>Disallow: /*?*</code> blocks ALL query parameters, which may be too aggressive. This could block legitimate tracking parameters (utm_source, gclid) or filtered views. Consider more targeted blocking.
+                        </p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Sitemap.xml Analysis</h3>
+
+                    <p class="text-gray-700 mb-2"><strong>Strengths:</strong></p>
+                    <ul class="list-disc list-inside text-gray-700 mb-4 ml-4">
+                        <li>Includes <code>&lt;xhtml:link&gt;</code> tags for hreflang annotations</li>
+                        <li>Specifies x-default language (English)</li>
+                        <li>Covers main sections: homepage, reviews, partners, FAQs, terms, privacy, contact, specialties</li>
+                        <li>Referenced in robots.txt (<code>Sitemap: https://eyeworldhospital.com/sitemap.xml</code>)</li>
+                    </ul>
+
+                    <p class="text-gray-700 mb-2"><strong>Missing Elements:</strong></p>
+                    <ul class="list-disc list-inside text-gray-700 mb-4 ml-4">
+                        <li><code>&lt;lastmod&gt;</code> tags - helps Google prioritize fresh content</li>
+                        <li><code>&lt;changefreq&gt;</code> (optional) - indicates update frequency</li>
+                        <li><code>&lt;priority&gt;</code> (optional) - relative importance of pages</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Canonical Tag Implementation</h3>
+                    <p class="text-gray-700 mb-4">
+                        Canonical tags are correctly implemented with self-referencing canonicals. This is good practice and prevents duplicate content issues.
+                    </p>
+
+                    <p class="text-gray-700 mb-2"><strong>Example observed:</strong></p>
+<pre><code>&lt;link rel="canonical" href="https://eyeworldhospital.com/en/contact-us" /&gt;</code></pre>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Recommendations</h3>
+                    <ol class="list-decimal list-inside text-gray-700 space-y-2 ml-4">
+                        <li>Fix broken pages or remove from sitemap/navigation</li>
+                        <li>Add <code>&lt;lastmod&gt;</code> dates to sitemap entries</li>
+                        <li>Refine robots.txt query parameter blocking to be more targeted</li>
+                        <li>Verify no important pages are accidentally blocked</li>
+                        <li>Set up Google Search Console and submit sitemap</li>
+                        <li>Monitor Index Coverage report for crawl errors</li>
+                        <li>Implement proper 404 pages for non-existent URLs</li>
+                    </ol>
+                </section>
+
+                <section id="on-page" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-file-alt mr-3 text-blue-600"></i>On-Page SEO
+                    </h2>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Homepage Analysis</h3>
+
+                    <div class="mb-6">
+                        <p class="text-gray-700 mb-2"><strong>URL:</strong> https://eyeworldhospital.com/en</p>
+                        
+                        <table class="w-full mt-4">
+                            <tbody>
+                                <tr>
+                                    <td class="font-semibold w-48">Title Tag</td>
+                                    <td><code>Dunia Al-Oyoun Hospital - Egypt's Leading Eye Care Center</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Length</td>
+                                    <td>58 characters <span class="text-green-600">✓ Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Assessment</td>
+                                    <td><span class="text-green-600 font-semibold">Good</span> - Includes hospital name, location, and value proposition</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Meta Description</td>
+                                    <td><code>Egypt's top ophthalmology center offering cataract surgery, LASIK, retinal care, pediatric eye care, and advanced vision services with expert specialists.</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Length</td>
+                                    <td>154 characters <span class="text-green-600">✓ Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Assessment</td>
+                                    <td><span class="text-green-600 font-semibold">Good</span> - Service keywords, geographic relevance, call-to-action implied</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">H1 Tag</td>
+                                    <td><code>Donia Eye Hospital – Your Vision, Our Responsibility!</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Assessment</td>
+                                    <td><span class="text-green-600 font-semibold">Good</span> - Clear, unique, brand-focused</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Critical On-Page Issues</h3>
+
+                    <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4">
+                        <p class="font-semibold mb-2">Multiple Pages Using Generic Meta Tags</p>
+                        <p class="text-sm mb-2">The following pages all use "مستشفى دنيا العيون" as both title and description:</p>
+                        <ul class="text-sm list-disc list-inside ml-4">
+                            <li>/en/specialists/tb-ograhh-alaayon</li>
+                            <li>/en/medical-tourism</li>
+                            <li>/en/books</li>
+                            <li>/en/customers-reviews</li>
+                            <li>/en/conferences</li>
+                            <li>/en/EyeHealthInfo</li>
+                        </ul>
+                        <p class="text-sm mt-2"><strong>Impact:</strong> Duplicate titles harm SEO and reduce CTR from search results. Each page needs unique, descriptive metadata.</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Open Graph & Twitter Cards</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        <span class="text-green-600 font-semibold">✓ Implemented</span> - og:title, og:description, og:type, og:url, og:image, and Twitter Card tags present. However, they mirror the generic meta tag issue on affected pages.
+                    </p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Heading Structure</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        Homepage has a logical heading hierarchy with one H1 and multiple H2 tags for sections. This follows SEO best practices. Other pages should be audited individually for proper hierarchy.
+                    </p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Internal Linking</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        <span class="text-green-600 font-semibold">✓ Good navigation structure</span> with dropdown menus for specialties, services, and teams. However, no visible breadcrumb navigation for deeper pages.
+                    </p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Image Optimization</h3>
+
+                    <div class="mb-4">
+                        <p class="text-gray-700 mb-2"><strong>Observed:</strong></p>
+                        <ul class="list-disc list-inside text-gray-700 ml-4">
+                            <li>SVG logo - <span class="text-green-600 font-semibold">✓ Excellent choice</span></li>
+                            <li>Some images have alt text with placeholders like "icon" or "About Icon"</li>
+                            <li>No evidence of next-gen formats (WebP/AVIF)</li>
+                            <li>No lazy loading attributes detected</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Keyword Targeting</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        Homepage targets relevant keywords including:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4">
+                        <li>Ophthalmology / Eye Care</li>
+                        <li>Cataract surgery</li>
+                        <li>LASIK</li>
+                        <li>Retinal care</li>
+                        <li>Egypt / Giza location terms</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Recommendations</h3>
+
+                    <ol class="list-decimal list-inside text-gray-700 space-y-3 ml-4">
+                        <li><strong>Priority 1:</strong> Create unique meta titles and descriptions for every page
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Include primary keyword near the beginning</li>
+                                <li>Add secondary keywords naturally</li>
+                                <li>Include location for local SEO</li>
+                                <li>Make each description compelling for click-through</li>
+                            </ul>
+                        </li>
+                        <li><strong>Priority 2:</strong> Implement breadcrumb navigation with structured data</li>
+                        <li><strong>Priority 3:</strong> Enhance image alt text to be descriptive (e.g., "Ophthalmologist examining patient retina" instead of "icon")</li>
+                        <li><strong>Priority 4:</strong> Develop content for individual medical services with dedicated landing pages optimized for specific procedures</li>
+                        <li><strong>Priority 5:</strong> Create location-specific content pages if serving multiple cities</li>
+                        <li><strong>Priority 6:</strong> Implement FAQ schema on service pages (in addition to FAQ page)</li>
+                    </ol>
+                </section>
+
+                <section id="structured-data" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-code mr-3 text-blue-600"></i>Structured Data Analysis
+                    </h2>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Currently Implemented</h3>
+
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-2">1. MedicalBusiness Schema</h4>
+                        <p class="text-gray-700 mb-2"><span class="text-green-600 font-semibold">✓ Present</span> - Basic implementation exists on all pages</p>
+                        
+                        <p class="text-gray-700 mb-2"><strong>Current Properties:</strong></p>
+                        <ul class="list-disc list-inside text-gray-700 ml-4 mb-3">
+                            <li>@type: MedicalBusiness</li>
+                            <li>name: Eye World Hospital</li>
+                            <li>url, logo, image, description</li>
+                            <li>telephone: 16465</li>
+                            <li>email: info@eyeworldhospital.com</li>
+                            <li>address (PostalAddress)</li>
+                        </ul>
+
+                        <p class="text-gray-700 mb-2"><strong>Issues:</strong></p>
+                        <ul class="list-disc list-inside text-red-600 ml-4">
+                            <li>Empty sameAs array (should contain social media profiles)</li>
+                            <li>Missing addressLocality in PostalAddress</li>
+                            <li>Missing postalCode in PostalAddress</li>
+                            <li>No openingHoursSpecification</li>
+                            <li>No geo (latitude/longitude)</li>
+                            <li>No priceRange or paymentAccepted</li>
+                            <li>Generic description instead of hospital-specific</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-2">2. FAQPage Schema</h4>
+                        <p class="text-gray-700 mb-2"><span class="text-green-600 font-semibold">✓ Correctly Implemented</span> - On FAQ page</p>
+                        <p class="text-gray-700">Includes proper Question and Answer entities with name/text properties. This is excellent for FAQ rich results eligibility.</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800 mt-6">Missing Critical Schema Types</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>Physician Schema
+                            </h5>
+                            <p class="text-sm text-gray-700">Individual doctor profiles lack structured data identifying them as medical professionals with qualifications.</p>
+                        </div>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>Hospital Schema
+                            </h5>
+                            <p class="text-sm text-gray-700">More specific than MedicalBusiness, Hospital type provides better entity understanding for Google.</p>
+                        </div>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>Review Schema
+                            </h5>
+                            <p class="text-sm text-gray-700">Patient testimonials page lacks Review or AggregateRating markup for star ratings in search.</p>
+                        </div>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>Service Schema
+                            </h5>
+                            <p class="text-sm text-gray-700">Individual medical services (LASIK, cataract surgery) not marked up as Service entities.</p>
+                        </div>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>BreadcrumbList
+                            </h5>
+                            <p class="text-sm text-gray-700">No breadcrumb navigation structured data for site hierarchy understanding.</p>
+                        </div>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h5 class="font-semibold text-red-800 mb-2">
+                                <i class="fas fa-times-circle mr-2"></i>WebSite Schema
+                            </h5>
+                            <p class="text-sm text-gray-700">Missing WebSite type with potentialAction for sitelinks search box eligibility.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Validation Status</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        Schema markup should be validated using:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mb-4">
+                        <li><a href="https://validator.schema.org/" target="_blank" class="text-blue-600 underline">Schema.org Validator</a> - Validates JSON-LD syntax</li>
+                        <li><a href="https://search.google.com/test/rich-results" target="_blank" class="text-blue-600 underline">Google Rich Results Test</a> - Checks Google-specific eligibility</li>
+                        <li>Google Search Console → Enhancements → Review rich results status</li>
+                    </div>
+
+                    <div class="callout callout-info">
+                        <h4 class="font-bold mb-2">
+                            <i class="fas fa-info-circle mr-2"></i>Why This Matters
+                        </h4>
+                        <p class="text-sm">
+                            Complete structured data is essential for:
+                        </p>
+                        <ul class="list-disc list-inside text-sm ml-4 mt-2">
+                            <li><strong>Rich Results:</strong> Star ratings, FAQs, breadcrumbs in search results</li>
+                            <li><strong>Knowledge Graph:</strong> Hospital information panel in Google</li>
+                            <li><strong>Local Search:</strong> Map pack inclusion and "near me" searches</li>
+                            <li><strong>Voice Search:</strong> Better understanding for voice queries</li>
+                            <li><strong>Entity Recognition:</strong> Clear identification of doctors, services, and hospital</li>
+                        </ul>
+                    </div>
+
+                    <p class="text-gray-700 mt-6">
+                        <strong>Complete implementation code provided in Schema Recommendations section below.</strong>
+                    </p>
+                </section>
+
+                <section id="local-seo" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-map-marker-alt mr-3 text-blue-600"></i>Local SEO
+                    </h2>
+
+                    <div class="callout callout-info mb-6">
+                        <h4 class="font-bold mb-2">
+                            <i class="fas fa-hospital mr-2"></i>Critical for Healthcare
+                        </h4>
+                        <p class="text-sm">
+                            Local SEO is essential for hospitals as most patients search for nearby care. "Eye hospital near me" and location-specific queries drive significant traffic to medical facilities.
+                        </p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">NAP Consistency</h3>
+
+                    <table class="w-full mb-6">
+                        <tbody>
+                            <tr>
+                                <td class="font-semibold w-32">Name</td>
+                                <td>Eye World Hospital / Dunya Al-Oyoun Hospital</td>
+                                <td><span class="text-green-600">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Address</td>
+                                <td>12 Mosadaq ST., El dokki, Al giza 12611</td>
+                                <td><span class="text-green-600">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Phone</td>
+                                <td>16465, 01001299989</td>
+                                <td><span class="text-green-600">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Email</td>
+                                <td>info@eyeworldhospital.com</td>
+                                <td><span class="text-green-600">✓</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="text-gray-700 mb-4">
+                        <span class="text-green-600 font-semibold">✓ Good:</span> NAP information is consistent across pages and schema markup. Address appears on contact page with map option.
+                    </p>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Google Business Profile</h3>
+
+                    <p class="text-gray-700 mb-4">
+                        <span class="text-orange-600 font-semibold">⚠ Could Not Verify:</span> Unable to confirm an optimized Google Business Profile listing. This is critical for local visibility.
+                    </p>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">Recommended GBP Optimization:</h4>
+                    <ol class="list-decimal list-inside text-gray-700 space-y-2 ml-4 mb-6">
+                        <li>Claim or verify ownership of Google Business Profile</li>
+                        <li>Select primary category: "Eye care center" or "Ophthalmology clinic"</li>
+                        <li>Add secondary categories: Hospital, Medical clinic</li>
+                        <li>Complete all information fields:
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Business description (750 chars max)</li>
+                                <li>Services offered (detailed list with descriptions)</li>
+                                <li>Opening hours including emergency hours</li>
+                                <li>Phone numbers (primary + mobile)</li>
+                                <li>Website URL</li>
+                                <li>Appointment booking URL</li>
+                            </ul>
+                        </li>
+                        <li>Upload high-quality photos:
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Exterior (at least 3 photos)</li>
+                                <li>Interior/waiting area (5-10 photos)</li>
+                                <li>Medical equipment</li>
+                                <li>Team photos (with permission)</li>
+                                <li>Logo and cover photo</li>
+                            </ul>
+                        </li>
+                        <li>Add attributes (wheelchair accessible, accepts insurance, etc.)</li>
+                        <li>Enable messaging for direct contact</li>
+                        <li>Post updates weekly (health tips, announcements, offers)</li>
+                        <li>Collect and respond to patient reviews</li>
+                    </ol>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Local Content Optimization</h3>
+
+                    <p class="text-gray-700 mb-2"><strong>Current Implementation:</strong></p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mb-4">
+                        <li><span class="text-green-600">✓</span> Location mentioned in title tag and schema</li>
+                        <li><span class="text-green-600">✓</span> Contact page includes address</li>
+                        <li><span class="text-red-600">✗</span> No embedded Google Map on contact page</li>
+                        <li><span class="text-red-600">✗</span> No location-based content (e.g., "Serving Giza, Cairo, and surrounding areas")</li>
+                        <li><span class="text-red-600">✗</span> No directions or landmarks mentioned</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Schema for Local SEO</h3>
+
+                    <p class="text-gray-700 mb-2"><strong>Add to schema:</strong></p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mb-4">
+                        <li>Geo coordinates (latitude/longitude)</li>
+                        <li>Opening hours specification</li>
+                        <li>Service area (if covering multiple cities)</li>
+                        <li>Accepted payment methods</li>
+                        <li>Medical specialties offered</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Citation Building</h3>
+
+                    <p class="text-gray-700 mb-2">Ensure consistent NAP listings on:</p>
+                    <ul class="list-disc list-inside text-gray-700 ml-4">
+                        <li>Healthcare directories (local Egyptian health directories)</li>
+                        <li>General business directories (Yellow Pages Egypt, etc.)</li>
+                        <li>Social media profiles (Facebook, LinkedIn verified)</li>
+                        <li>Medical review sites</li>
+                        <li>Map services (Google Maps, Apple Maps, Waze)</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800 mt-6">Recommendations</h3>
+
+                    <ol class="list-decimal list-inside text-gray-700 space-y-2 ml-4">
+                        <li><strong>Immediate:</strong> Claim and optimize Google Business Profile</li>
+                        <li><strong>Week 1:</strong> Embed Google Map on contact page</li>
+                        <li><strong>Week 2:</strong> Add geo coordinates to schema</li>
+                        <li><strong>Week 3:</strong> Create location-focused content pages</li>
+                        <li><strong>Ongoing:</strong> Collect and respond to patient reviews</li>
+                        <li><strong>Ongoing:</strong> Post weekly updates on GBP</li>
+                    </ol>
+                </section>
+
+                <section id="content-eeat" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-user-md mr-3 text-blue-600"></i>Content Quality & E-E-A-T
+                    </h2>
+
+                    <div class="callout callout-warning mb-6">
+                        <h4 class="font-bold mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>YMYL Site - Strict Standards Apply
+                        </h4>
+                        <p class="text-sm">
+                            As a healthcare website, Eye World Hospital is subject to Google's strictest quality evaluation standards. Medical content directly impacts user health and safety, so demonstrating expertise, authoritativeness, and trustworthiness is not optional—it's essential for rankings and user safety.
+                        </p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">E-E-A-T Assessment</h3>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Component</th>
+                                <th class="text-left w-24">Score</th>
+                                <th class="text-left">Assessment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-semibold">Experience</td>
+                                <td><span class="text-red-600 font-semibold">3/10</span></td>
+                                <td>No demonstrated firsthand experience from doctors or staff; no case studies or treatment outcomes</td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Expertise</td>
+                                <td><span class="text-red-600 font-semibold">2/10</span></td>
+                                <td>Critical gap: No physician credentials, qualifications, or medical degrees visible</td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Authoritativeness</td>
+                                <td><span class="text-orange-600 font-semibold">4/10</span></td>
+                                <td>Some authority signals (established since 2004 per Facebook) but not well-documented on site</td>
+                            </tr>
+                            <tr>
+                                <td class="font-semibold">Trustworthiness</td>
+                                <td><span class="text-orange-600 font-semibold">5/10</span></td>
+                                <td>Privacy policy exists, but missing security headers and weak trust signals</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Critical E-E-A-T Gaps</h3>
+
+                    <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4">
+                        <h4 class="font-semibold mb-2">1. No Physician Credentials Displayed</h4>
+                        <p class="text-sm text-gray-700 mb-2">
+                            This is the most serious E-E-A-T issue. Google's Search Quality Evaluator Guidelines explicitly require medical sites to display:
+                        </p>
+                        <ul class="text-sm list-disc list-inside ml-4">
+                            <li>Doctor names with professional titles</li>
+                            <li>Medical degrees (MD, PhD, etc.)</li>
+                            <li>Board certifications</li>
+                            <li>Years of experience</li>
+                            <li>Specializations</li>
+                            <li>Professional affiliations</li>
+                        </ul>
+                        <p class="text-sm text-gray-700 mt-2">
+                            <strong>Current state:</strong> Specialist pages exist but display generic content without doctor identification.
+                        </p>
+                    </div>
+
+                    <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4">
+                        <h4 class="font-semibold mb-2">2. No Medical Content Author Attribution</h4>
+                        <p class="text-sm text-gray-700">
+                            Medical advice and health information should be clearly attributed to qualified medical professionals. Current content lacks author bylines or medical review indicators.
+                        </p>
+                    </div>
+
+                    <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4">
+                        <h4 class="font-semibold mb-2">3. Missing Accreditation and Certification Information</h4>
+                        <p class="text-sm text-gray-700">
+                            No visible information about hospital accreditations, certifications from medical authorities, or quality standards compliance (e.g., Joint Commission International, local Egyptian health authorities).
+                        </p>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800 mt-6">Content Quality Assessment</h3>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">Strengths:</h4>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mb-4">
+                        <li>FAQ page provides helpful patient information</li>
+                        <li>Service categories are clearly organized</li>
+                        <li>Contact information is transparent and accessible</li>
+                        <li>Bilingual content serves wider audience</li>
+                    </ul>
+
+                    <h4 class="font-semibold text-gray-800 mb-2">Weaknesses:</h4>
+                    <ul class="list-disc list-inside text-gray-700 ml-4 mb-4">
+                        <li>Thin content on service pages (needs expansion)</li>
+                        <li>No patient education resources or condition guides</li>
+                        <li>No blog or health news section for topical content</li>
+                        <li>Limited detail on treatment procedures and technology</li>
+                        <li>No before/after case studies (where ethically appropriate)</li>
+                        <li>Missing information about what to expect during visits</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Trust Signals</h3>
+
+                    <table class="w-full mb-6">
+                        <tbody>
+                            <tr>
+                                <td>Privacy Policy</td>
+                                <td><span class="text-green-600 font-semibold">✓ Present</span></td>
+                            </tr>
+                            <tr>
+                                <td>Terms of Service</td>
+                                <td><span class="text-green-600 font-semibold">✓ Present</span></td>
+                            </tr>
+                            <tr>
+                                <td>Contact Information</td>
+                                <td><span class="text-green-600 font-semibold">✓ Prominent</span></td>
+                            </tr>
+                            <tr>
+                                <td>Patient Rights Page</td>
+                                <td><span class="text-red-600 font-semibold">✗ Broken</span></td>
+                            </tr>
+                            <tr>
+                                <td>Medical Disclaimers</td>
+                                <td><span class="text-blue-600 font-semibold">? Not Verified</span></td>
+                            </tr>
+                            <tr>
+                                <td>Patient Testimonials</td>
+                                <td><span class="text-green-600 font-semibold">✓ Page Exists</span></td>
+                            </tr>
+                            <tr>
+                                <td>Professional Certifications</td>
+                                <td><span class="text-red-600 font-semibold">✗ Not Visible</span></td>
+                            </tr>
+                            <tr>
+                                <td>Awards/Recognition</td>
+                                <td><span class="text-red-600 font-semibold">✗ Not Visible</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Recommendations for E-E-A-T Improvement</h3>
+
+                    <ol class="list-decimal list-inside text-gray-700 space-y-3 ml-4">
+                        <li><strong>Immediate Priority:</strong> Create comprehensive physician profile pages with:
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Professional headshot photos</li>
+                                <li>Full names with titles (Dr., Prof., etc.)</li>
+                                <li>Medical education (schools, degrees, graduation years)</li>
+                                <li>Residencies and fellowships</li>
+                                <li>Board certifications with certification numbers</li>
+                                <li>Years of experience</li>
+                                <li>Specializations and subspecialties</li>
+                                <li>Professional memberships (Egyptian Ophthalmological Society, etc.)</li>
+                                <li>Published research or papers</li>
+                                <li>Languages spoken</li>
+                            </ul>
+                        </li>
+                        <li><strong>Week 1:</strong> Add author bylines to all medical content</li>
+                        <li><strong>Week 2:</strong> Create comprehensive "About Us" page with:
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Hospital history and founding year</li>
+                                <li>Mission and values</li>
+                                <li>Accreditations and certifications</li>
+                                <li>Awards and recognition</li>
+                                <li>Patient statistics (surgeries performed, success rates if ethically appropriate)</li>
+                                <li>Technology and equipment</li>
+                            </ul>
+                        </li>
+                        <li><strong>Month 1:</strong> Expand service pages with detailed content:
+                            <ul class="list-disc list-inside ml-6 mt-1">
+                                <li>Condition descriptions</li>
+                                <li>Symptoms and risk factors</li>
+                                <li>Treatment procedures in detail</li>
+                                <li>What to expect before, during, and after treatment</li>
+                                <li>Recovery timelines</li>
+                                <li>Frequently asked questions per service</li>
+                            </ul>
+                        </li>
+                        <li><strong>Month 2:</strong> Add medical disclaimers to all health content</li>
+                        <li><strong>Month 3:</strong> Create patient education resource library</li>
+                        <li><strong>Ongoing:</strong> Publish medical blog content written or reviewed by physicians</li>
+                        <li><strong>Ongoing:</strong> Collect and display patient testimonials (with proper consent)</li>
+                    </ol>
+                </section>
+
+                <section id="security" class="bg-white p-8 rounded-lg shadow-lg mb-8 print-break">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-shield-alt mr-3 text-blue-600"></i>Security & Trust Assessment
+                    </h2>
+
+                    <table class="w-full mb-6">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Security Component</th>
+                                <th class="text-left w-24">Status</th>
+                                <th class="text-left">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>HTTPS Enforcement</td>
+                                <td><span class="text-green-600 font-semibold">✓ Pass</span></td>
+                                <td>SSL certificate valid, HTTP redirects to HTTPS</td>
+                            </tr>
+                            <tr>
+                                <td>SSL Certificate Validity</td>
+                                <td><span class="text-green-600 font-semibold">✓ Valid</span></td>
+                                <td>Certificate properly configured</td>
+                            </tr>
+                            <tr>
+                                <td>Mixed Content</td>
+                                <td><span class="text-green-600 font-semibold">✓ None</span></td>
+                                <td>No HTTP resources on HTTPS pages detected</td>
+                            </tr>
+                            <tr>
+                                <td>HSTS Header</td>
+                                <td><span class="text-red-600 font-semibold">✗ Missing</span></td>
+                                <td>Critical security header not implemented</td>
+                            </tr>
+                            <tr>
+                                <td>X-Frame-Options</td>
+                                <td><span class="text-red-600 font-semibold">✗ Missing</span></td>
+                                <td>Vulnerable to clickjacking attacks</td>
+                            </tr>
+                            <tr>
+                                <td>X-Content-Type-Options</td>
+                                <td><span class="text-red-600 font-semibold">✗ Missing</span></td>
+                                <td>Vulnerable to MIME sniffing attacks</td>
+                            </tr>
+                            <tr>
+                                <td>Content-Security-Policy</td>
+                                <td><span class="text-red-600 font-semibold">✗ Missing</span></td>
+                                <td>No XSS protection via CSP</td>
+                            </tr>
+                            <tr>
+                                <td>Referrer-Policy</td>
+                                <td><span class="text-red-600 font-semibold">✗ Missing</span></td>
